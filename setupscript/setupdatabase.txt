@@ -1,0 +1,148 @@
+-- Online Exam System - MySQL Schema
+-- Adjust engine/charset as needed
+
+-- Drop tables in dependency order (children first)
+DROP TABLE IF EXISTS responses;
+DROP TABLE IF EXISTS exam_history;
+DROP TABLE IF EXISTS exam_sessions;
+DROP TABLE IF EXISTS choices;
+DROP TABLE IF EXISTS questions;
+DROP TABLE IF EXISTS exam_papers;
+DROP TABLE IF EXISTS users;
+
+create database onlineexam;
+
+use onlineexam;
+
+-- =========================
+-- 1. USERS
+-- =========================
+CREATE TABLE users (
+    userid          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    name            VARCHAR(100) NOT NULL,
+    email           VARCHAR(150) NOT NULL UNIQUE,
+    password        VARCHAR(255) NOT NULL,
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME NULL ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 2. EXAM PAPERS
+-- =========================
+CREATE TABLE exam_papers (
+    examid          INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    title           VARCHAR(200) NOT NULL,
+    description     TEXT NULL,
+    status          VARCHAR(20) NOT NULL DEFAULT 'DRAFT',
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME NULL ON UPDATE CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- =========================
+-- 3. QUESTIONS
+-- =========================
+CREATE TABLE questions (
+    questionid      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    examid          INT UNSIGNED NOT NULL,
+    text            TEXT NOT NULL,
+    marks           DECIMAL(5,2) NOT NULL DEFAULT 1.00,
+    display_order   INT UNSIGNED NOT NULL DEFAULT 1,
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_questions_exam
+        FOREIGN KEY (examid) REFERENCES exam_papers(examid)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE INDEX idx_questions_examid ON questions (examid);
+
+-- =========================
+-- 4. CHOICES
+-- =========================
+CREATE TABLE choices (
+    choiceid        INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    questionid      INT UNSIGNED NOT NULL,
+    text            TEXT NOT NULL,
+    is_correct      TINYINT(1) NOT NULL DEFAULT 0,
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_choices_question
+        FOREIGN KEY (questionid) REFERENCES questions(questionid)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE INDEX idx_choices_questionid ON choices (questionid);
+
+-- =========================
+-- 5. EXAM SESSIONS
+-- =========================
+CREATE TABLE exam_sessions (
+    sessionid       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    userid          INT UNSIGNED NOT NULL,
+    examid          INT UNSIGNED NOT NULL,
+    start_datetime  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    end_datetime    DATETIME NULL,
+    CONSTRAINT fk_sessions_user
+        FOREIGN KEY (userid) REFERENCES users(userid)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_sessions_exam
+        FOREIGN KEY (examid) REFERENCES exam_papers(examid)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE INDEX idx_sessions_userid ON exam_sessions (userid);
+CREATE INDEX idx_sessions_examid ON exam_sessions (examid);
+
+-- =========================
+-- 6. RESPONSES
+-- =========================
+CREATE TABLE responses (
+    responseid      INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    sessionid       INT UNSIGNED NOT NULL,
+    questionid      INT UNSIGNED NOT NULL,
+    choice_selected INT UNSIGNED NULL,
+    is_correct      TINYINT(1) NOT NULL DEFAULT 0,
+    created_at      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at      DATETIME NULL ON UPDATE CURRENT_TIMESTAMP,
+    CONSTRAINT fk_responses_session
+        FOREIGN KEY (sessionid) REFERENCES exam_sessions(sessionid)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_responses_question
+        FOREIGN KEY (questionid) REFERENCES questions(questionid)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_responses_choice
+        FOREIGN KEY (choice_selected) REFERENCES choices(choiceid)
+        ON DELETE SET NULL
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE INDEX idx_responses_sessionid ON responses (sessionid);
+CREATE INDEX idx_responses_questionid ON responses (questionid);
+
+-- =========================
+-- 7. EXAM HISTORY
+-- =========================
+CREATE TABLE exam_history (
+    historyid       INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+    userid          INT UNSIGNED NOT NULL,
+    examid          INT UNSIGNED NOT NULL,
+    submitted_date  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    score           DECIMAL(6,2) NOT NULL DEFAULT 0.00,
+    CONSTRAINT fk_history_user
+        FOREIGN KEY (userid) REFERENCES users(userid)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE,
+    CONSTRAINT fk_history_exam
+        FOREIGN KEY (examid) REFERENCES exam_papers(examid)
+        ON DELETE CASCADE
+        ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE INDEX idx_history_userid ON exam_history (userid);
+CREATE INDEX idx_history_examid ON exam_history (examid);
