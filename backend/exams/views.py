@@ -1,3 +1,9 @@
+"""
+    Team: SWE4724 Capstone Project - Fall 2025
+    Owner: Preethi Chandrashekar
+    Client/Mentor: Prof. Yan Huang
+    Description: The view file defines the pages/views used to display the information on the layouts, pages
+"""
 from django.contrib.auth.hashers import make_password, check_password
 from django.utils import timezone
 from rest_framework import generics, status, viewsets

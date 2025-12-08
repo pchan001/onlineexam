@@ -1,3 +1,10 @@
+/*
+    Team: SWE4724 Capstone Project - Fall 2025
+    Owner: Preethi Chandrashekar
+    Client/Mentor: Prof. Yan Huang
+    Description: The dashoard page is the main page after the login, which displays the exams and navigation
+*/
+
 // src/pages/DashboardPage.jsx
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";

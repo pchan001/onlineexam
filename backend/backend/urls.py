@@ -1,3 +1,9 @@
+"""
+    Team: SWE4724 Capstone Project - Fall 2025
+    Owner: Preethi Chandrashekar
+    Client/Mentor: Prof. Yan Huang
+    Description: The URL file contains the URL pattern the React front will be using to call the Django middleware API's
+"""
 # backend/urls.py (or backend/backend/urls.py depending on your structure)
 from django.contrib import admin
 from django.urls import path

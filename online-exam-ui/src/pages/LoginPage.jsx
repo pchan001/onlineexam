@@ -1,3 +1,10 @@
+/*
+    Team: SWE4724 Capstone Project - Fall 2025
+    Owner: Preethi Chandrashekar
+    Client/Mentor: Prof. Yan Huang
+    Description: The login page has the login username, password and login api validation screen
+*/
+
 // src/pages/LoginPage.jsx
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";

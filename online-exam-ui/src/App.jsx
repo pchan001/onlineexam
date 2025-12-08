@@ -1,3 +1,9 @@
+/*
+    Team: SWE4724 Capstone Project - Fall 2025
+    Owner: Preethi Chandrashekar
+    Client/Mentor: Prof. Yan Huang
+    Description: The app.jsx file defines the routes the React ui will use for call the Django API
+*/
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { AuthProvider } from "./context/AuthContext";
 import LoginPage from "./pages/LoginPage";

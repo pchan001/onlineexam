@@ -1,3 +1,10 @@
+/*
+    Team: SWE4724 Capstone Project - Fall 2025
+    Owner: Preethi Chandrashekar
+    Client/Mentor: Prof. Yan Huang
+    Description: The exam page is used for creating the exam taking page
+*/
+
 // src/pages/ExamPage.jsx
 import { useEffect, useState } from "react";
 import { useNavigate, useParams } from "react-router-dom";
